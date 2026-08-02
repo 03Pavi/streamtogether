@@ -27,6 +27,22 @@ export const Header: React.FC<HeaderProps> = ({
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
+  // Local query state to allow lag-free typing before sending search request
+  const [localQuery, setLocalQuery] = useState(searchQuery);
+
+  // Synchronize local input state when parent searchQuery changes (e.g., cleared on tab navigations)
+  useEffect(() => {
+    setLocalQuery(searchQuery);
+  }, [searchQuery]);
+
+  // Propagate search query to parent with 350ms debounce
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setSearchQuery(localQuery);
+    }, 350);
+    return () => clearTimeout(handler);
+  }, [localQuery, setSearchQuery]);
+
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 20) {
@@ -146,8 +162,8 @@ export const Header: React.FC<HeaderProps> = ({
             <SearchIcon sx={{ fontSize: "1.3rem" }} />
           </IconButton>
           <InputBase
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={localQuery}
+            onChange={(e) => setLocalQuery(e.target.value)}
             placeholder="Titles, people, genres..."
             autoFocus={isSearchExpanded}
             sx={{
@@ -161,9 +177,12 @@ export const Header: React.FC<HeaderProps> = ({
               p: 0,
             }}
           />
-          {isSearchExpanded && searchQuery && (
+          {isSearchExpanded && localQuery && (
             <IconButton
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setLocalQuery("");
+                setSearchQuery("");
+              }}
               sx={{ color: "#ffffff", p: 0.2 }}
             >
               <ClearIcon sx={{ fontSize: "1rem" }} />

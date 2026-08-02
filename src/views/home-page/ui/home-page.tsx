@@ -308,10 +308,7 @@ export const HomePage: React.FC = () => {
                   <MovieRow title="Blockbuster Action Movies" movies={blockbusters.slice(3)} />
                 )}
 
-                {/* 5. Latest TV Shows Row - Show under Home/TV Show tabs */}
-                {(activeTab === "home" || activeTab === "tv") && latestTVShows.length > 0 && (
-                  <MovieRow title="New TV Releases" movies={latestTVShows} />
-                )}
+                {/* 5. Latest TV Shows Row - Hidden as requested */}
 
                 {/* 6. Trending TV Row - Show under Home/TV Show tabs */}
                 {(activeTab === "home" || activeTab === "tv") && trendingTV.length > 0 && (

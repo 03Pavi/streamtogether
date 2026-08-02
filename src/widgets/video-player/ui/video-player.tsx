@@ -52,8 +52,8 @@ export const VideoPlayer: React.FC = () => {
           );
         }
 
-        // Host-specific synchronization broadcasting
-        if (isHost && roomActive && !syncTriggeredByHost) {
+        // Playback synchronization broadcasting
+        if (roomActive && !syncTriggeredByHost) {
           if (playerEvent === "play") {
             broadcastAction("play");
           } else if (playerEvent === "pause") {

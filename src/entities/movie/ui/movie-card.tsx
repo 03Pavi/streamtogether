@@ -59,6 +59,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
   };
 
   const resolvedPoster = omdbApi.getHighResImage(movie.Poster, movie.Title);
+  const [imgError, setImgError] = useState(!resolvedPoster);
 
   return (
     <Box
@@ -79,18 +80,72 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
       }}
     >
       {/* Movie Poster Image */}
-      <Box
-        component="img"
-        src={resolvedPoster}
-        alt={movie.Title}
-        sx={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          transition: "transform 0.4s ease",
-          transform: isHovered ? "scale(1.05)" : "scale(1)",
-        }}
-      />
+      {!imgError ? (
+        <Box
+          component="img"
+          src={resolvedPoster}
+          alt={movie.Title}
+          onError={() => setImgError(true)}
+          sx={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transition: "transform 0.4s ease",
+            transform: isHovered ? "scale(1.05)" : "scale(1)",
+          }}
+        />
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            height: "100%",
+            background: "linear-gradient(135deg, #1f1f1f 0%, #0c0c0c 100%)",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            p: 2,
+            boxSizing: "border-box",
+            border: "1px solid rgba(255,255,255,0.05)",
+            transition: "transform 0.4s ease",
+            transform: isHovered ? "scale(1.05)" : "scale(1)",
+          }}
+        >
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Typography
+              sx={{
+                fontSize: "0.6rem",
+                color: "#e50914",
+                fontWeight: "bold",
+                textTransform: "uppercase",
+                border: "1px solid #e50914",
+                px: 0.5,
+                borderRadius: "2px",
+              }}
+            >
+              {movie.Type}
+            </Typography>
+            <Typography sx={{ fontSize: "0.65rem", color: "#888" }}>
+              {movie.Year}
+            </Typography>
+          </Box>
+          <Typography
+            sx={{
+              fontSize: "0.85rem",
+              fontWeight: "bold",
+              color: "#fff",
+              textAlign: "center",
+              my: "auto",
+              display: "-webkit-box",
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {movie.Title}
+          </Typography>
+          <Box sx={{ height: "3px", backgroundColor: "#e50914", borderRadius: "1px", width: "40%", mx: "auto" }} />
+        </Box>
+      )}
 
       {/* Hover Info Overlay */}
       <Box

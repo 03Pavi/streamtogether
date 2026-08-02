@@ -46,6 +46,34 @@ export const WatchPartyProvider: React.FC<{ children: ReactNode }> = ({ children
     };
   }, []);
 
+  // Sync movie selection changes across all users bidirectionally
+  useEffect(() => {
+    if (!roomActive || !activeVideo) return;
+
+    if (isHost) {
+      // Host tells all viewers to change movie
+      connectionsRef.current.forEach((conn) => {
+        if (conn.open) {
+          conn.send({
+            type: "init",
+            video: activeVideo,
+          });
+        }
+      });
+    } else {
+      // Viewer tells Host to change movie for everyone (if not triggered by host itself)
+      if (!syncTriggeredByHost) {
+        const hostConn = connectionsRef.current[0];
+        if (hostConn && hostConn.open) {
+          hostConn.send({
+            type: "viewer-change-movie",
+            video: activeVideo,
+          });
+        }
+      }
+    }
+  }, [activeVideo, roomActive, isHost, syncTriggeredByHost]);
+
   const leaveRoom = () => {
     // Close connections
     connectionsRef.current.forEach((conn) => conn.close());
@@ -100,6 +128,11 @@ export const WatchPartyProvider: React.FC<{ children: ReactNode }> = ({ children
           }
         });
 
+        // Listen for messages from this viewer connection
+        conn.on("data", (data: any) => {
+          handleIncomingDataFromViewer(data, conn);
+        });
+
         conn.on("close", () => {
           connectionsRef.current = connectionsRef.current.filter((c) => c.peer !== conn.peer);
           setNumViewers(connectionsRef.current.length);
@@ -133,7 +166,7 @@ export const WatchPartyProvider: React.FC<{ children: ReactNode }> = ({ children
         });
 
         conn.on("close", () => {
-          alert("Host disconnected. Watch Party ended.");
+          alert("Host disconnected. PlayTogether Room ended.");
           leaveRoom();
         });
 
@@ -152,14 +185,12 @@ export const WatchPartyProvider: React.FC<{ children: ReactNode }> = ({ children
     });
   };
 
-  const handleIncomingData = (data: any) => {
+  // Host handles data sent from a viewer (and forwards to other viewers)
+  const handleIncomingDataFromViewer = (data: any, senderConn: any) => {
     if (!data) return;
 
-    if (data.type === "init") {
-      // Load Host's current movie
-      dispatch(setActiveVideo(data.video));
-    } else if (data.type === "sync") {
-      // Sync action to iframe player
+    if (data.type === "viewer-action") {
+      // 1. Host syncs local player iframe
       const iframe = document.querySelector("iframe");
       if (iframe?.contentWindow) {
         setSyncTriggeredByHost(true);
@@ -170,24 +201,88 @@ export const WatchPartyProvider: React.FC<{ children: ReactNode }> = ({ children
         } else if (data.action === "seek") {
           iframe.contentWindow.postMessage({ type: "mplayer", action: "seek", value: data.time }, "*");
         }
-        // Release lock shortly
+        setTimeout(() => setSyncTriggeredByHost(false), 1000);
+      }
+
+      // 2. Host forwards the control message to all OTHER viewers
+      connectionsRef.current.forEach((conn) => {
+        if (conn.peer !== senderConn.peer && conn.open) {
+          conn.send({
+            type: "sync",
+            action: data.action,
+            time: data.time,
+          });
+        }
+      });
+    } else if (data.type === "viewer-change-movie") {
+      // 1. Host updates local active video
+      setSyncTriggeredByHost(true);
+      dispatch(setActiveVideo(data.video));
+      setTimeout(() => setSyncTriggeredByHost(false), 1000);
+
+      // 2. Host forwards the new movie details to all OTHER viewers
+      connectionsRef.current.forEach((conn) => {
+        if (conn.peer !== senderConn.peer && conn.open) {
+          conn.send({
+            type: "init",
+            video: data.video,
+          });
+        }
+      });
+    }
+  };
+
+  // Viewer handles data sent from the Host
+  const handleIncomingData = (data: any) => {
+    if (!data) return;
+
+    if (data.type === "init") {
+      // Load Host's current movie choice
+      setSyncTriggeredByHost(true);
+      dispatch(setActiveVideo(data.video));
+      setTimeout(() => setSyncTriggeredByHost(false), 1000);
+    } else if (data.type === "sync") {
+      // Sync Host play/pause/seek controls to local player iframe
+      const iframe = document.querySelector("iframe");
+      if (iframe?.contentWindow) {
+        setSyncTriggeredByHost(true);
+        if (data.action === "play") {
+          iframe.contentWindow.postMessage({ type: "mplayer", action: "play" }, "*");
+        } else if (data.action === "pause") {
+          iframe.contentWindow.postMessage({ type: "mplayer", action: "pause" }, "*");
+        } else if (data.action === "seek") {
+          iframe.contentWindow.postMessage({ type: "mplayer", action: "seek", value: data.time }, "*");
+        }
         setTimeout(() => setSyncTriggeredByHost(false), 1000);
       }
     }
   };
 
   const broadcastAction = (action: "play" | "pause" | "seek", time?: number) => {
-    if (!isHost || !roomActive || connectionsRef.current.length === 0) return;
+    if (!roomActive || connectionsRef.current.length === 0) return;
 
-    connectionsRef.current.forEach((conn) => {
-      if (conn.open) {
-        conn.send({
-          type: "sync",
+    if (isHost) {
+      // Host broadcasts to all viewers
+      connectionsRef.current.forEach((conn) => {
+        if (conn.open) {
+          conn.send({
+            type: "sync",
+            action,
+            time,
+          });
+        }
+      });
+    } else {
+      // Viewer sends action up to Host
+      const hostConn = connectionsRef.current[0];
+      if (hostConn && hostConn.open) {
+        hostConn.send({
+          type: "viewer-action",
           action,
           time,
         });
       }
-    });
+    }
   };
 
   return (

@@ -1,4 +1,3 @@
-const OMDB_API_KEY = process.env.NEXT_PUBLIC_OMDB_API_KEY || "69659271";
 const OMDB_BASE_URL = "https://www.omdbapi.com/";
 const PLAYER_BASE_URL = process.env.NEXT_PUBLIC_PLAYER_BASE_URL || "https://apiplayer.ru";
 
@@ -39,8 +38,68 @@ export interface ApiPlayerItem {
   embed_url?: string;
 }
 
-// Memory cache for movie details to avoid hitting OMDB rate limit (1000/day)
+// Memory cache for movie details to avoid hitting OMDB rate limit
 const detailCache: Record<string, MovieDetail> = {};
+
+// Load list of available OMDB API keys from environment variables
+const getApiKeys = () => [
+  process.env.NEXT_PUBLIC_OMDB_API_KEY || "69659271",
+  process.env.NEXT_PUBLIC_OMDB_API_KEY_BACKUP || "db1b5853",
+  process.env.NEXT_PUBLIC_OMDB_API_KEY_BACKUP_2 || "4a3b7118",
+];
+
+let activeKeyIndex = 0;
+
+const getActiveKey = () => {
+  const keys = getApiKeys();
+  return keys[activeKeyIndex % keys.length];
+};
+
+const rotateApiKey = () => {
+  const keys = getApiKeys();
+  activeKeyIndex = (activeKeyIndex + 1) % keys.length;
+  console.log(`OMDB API rotated to key: ${getActiveKey().substring(0, 4)}...`);
+};
+
+/**
+ * Robust fetch wrapper that handles automatic key rotation and retries
+ */
+async function fetchFromOmdb(paramsString: string): Promise<any> {
+  const keys = getApiKeys();
+  let attempts = 0;
+
+  while (attempts < keys.length) {
+    const currentKey = getActiveKey();
+    const url = `${OMDB_BASE_URL}?${paramsString}&apikey=${currentKey}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        rotateApiKey();
+        attempts++;
+        continue;
+      }
+      const data = await res.json();
+      
+      // If OMDB says false, check if it's because of rate limiting or invalid key
+      if (data.Response === "False" && (
+        data.Error?.toLowerCase().includes("limit") ||
+        data.Error?.toLowerCase().includes("key") ||
+        data.Error?.toLowerCase().includes("denied")
+      )) {
+        console.warn(`OMDB Error with key ${currentKey.substring(0, 4)}...: ${data.Error}. Rotating key.`);
+        rotateApiKey();
+        attempts++;
+        continue;
+      }
+      return data;
+    } catch (error) {
+      console.error(`Fetch failed with OMDB key index ${activeKeyIndex}:`, error);
+      rotateApiKey();
+      attempts++;
+    }
+  }
+  throw new Error("All OMDB API keys are rate-limited or exhausted.");
+}
 
 export const omdbApi = {
   /**
@@ -70,7 +129,6 @@ export const omdbApi = {
       });
       if (!res.ok) throw new Error("Failed to fetch latest TV shows");
       const data = await res.json();
-      // Map to ensure uniform keys (e.g. show_title -> title)
       return (data.result || []).map((item: any) => ({
         ...item,
         title: item.show_title || item.title,
@@ -87,14 +145,12 @@ export const omdbApi = {
   async search(query: string, type?: "movie" | "series", page = 1): Promise<any[]> {
     try {
       if (!query || query.trim().length < 2) return [];
-      let url = `${OMDB_BASE_URL}?s=${encodeURIComponent(query)}&page=${page}&apikey=${OMDB_API_KEY}`;
+      let params = `s=${encodeURIComponent(query)}&page=${page}`;
       if (type) {
-        url += `&type=${type}`;
+        params += `&type=${type}`;
       }
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("OMDB Search failed");
-      const data = await res.json();
-      if (data.Response === "True") {
+      const data = await fetchFromOmdb(params);
+      if (data && data.Response === "True") {
         return data.Search || [];
       }
       return [];
@@ -110,19 +166,15 @@ export const omdbApi = {
   async getDetails(id: string): Promise<MovieDetail | null> {
     if (!id) return null;
     
-    // Normalize id (apiplayer sometimes returns it without tt prefix if it is TMDB)
     const cacheKey = id.startsWith("tt") ? id : `tt_tmdb_${id}`;
     if (detailCache[cacheKey]) {
       return detailCache[cacheKey];
     }
 
     try {
-      // Ensure we query using the correct parameter
       const param = id.startsWith("tt") ? `i=${id}` : `t=${encodeURIComponent(id)}`;
-      const res = await fetch(`${OMDB_BASE_URL}?${param}&plot=full&apikey=${OMDB_API_KEY}`);
-      if (!res.ok) throw new Error("OMDB Details fetch failed");
-      const data = await res.json();
-      if (data.Response === "True") {
+      const data = await fetchFromOmdb(`${param}&plot=full`);
+      if (data && data.Response === "True") {
         detailCache[cacheKey] = data as MovieDetail;
         return data as MovieDetail;
       }
@@ -138,10 +190,8 @@ export const omdbApi = {
    */
   async getSeasonEpisodes(imdbID: string, season: number): Promise<any[]> {
     try {
-      const res = await fetch(`${OMDB_BASE_URL}?i=${imdbID}&Season=${season}&apikey=${OMDB_API_KEY}`);
-      if (!res.ok) throw new Error("OMDB Season fetch failed");
-      const data = await res.json();
-      if (data.Response === "True") {
+      const data = await fetchFromOmdb(`i=${imdbID}&Season=${season}`);
+      if (data && data.Response === "True") {
         return data.Episodes || [];
       }
       return [];
@@ -152,14 +202,13 @@ export const omdbApi = {
   },
 
   /**
-   * Utility to resolve movie posters to higher quality if they originate from TMDB.
+   * Utility to resolve movie posters to higher quality.
    * If OMDB poster is N/A, we can return a fallback.
    */
   getHighResImage(url: string | null | undefined, fallbackTitle = "Movie"): string {
     if (!url || url === "N/A" || url.includes("null")) {
-      return `https://images.unsplash.com/photo-1594909122845-11baa439b7bf?q=80&w=600&auto=format&fit=crop`;
+      return ""; // Handled in UI component as gradient fallback
     }
-    // If it's a TMDB image, we can request a higher quality version
     if (url.includes("image.tmdb.org")) {
       return url.replace("/w342/", "/original/").replace("/w185/", "/original/").replace("/w500/", "/original/");
     }
