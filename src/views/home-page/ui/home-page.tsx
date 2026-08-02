@@ -12,6 +12,7 @@ import { MovieCard } from "@/entities/movie";
 import { MovieDetailsModal } from "@/widgets/movie-details-modal";
 import { VideoPlayer } from "@/widgets/video-player";
 import { omdbApi } from "@/shared/api/omdb";
+import { watchmodeApi } from "@/shared/api/watchmode";
 import { useWatchParty } from "@/app/providers/watch-party-provider";
 
 export const HomePage: React.FC = () => {
@@ -58,50 +59,51 @@ export const HomePage: React.FC = () => {
     const loadDashboardData = async () => {
       setLoadingDashboard(true);
       try {
-        // Fetch from apiplayer.ru latest lists
-        const apiMovies = await omdbApi.getLatestMovies(1);
-        // Filter out null or missing posters/titles
-        const cleanLatestMovies = apiMovies
-          .filter((m) => m.title && m.poster)
-          .map((m) => ({
-            imdbID: m.imdb_id,
-            Title: m.title || "Movie",
-            Year: String(m.year || ""),
-            Poster: m.poster || "",
-            Type: "movie",
-          }));
+        // Helper to resolve Watchmode titles to full OMDB details (caching saves rate limits)
+        const resolveWatchmodeTitles = async (wmList: any[]) => {
+          return Promise.all(
+            wmList.map(async (item) => {
+              if (item.imdb_id) {
+                const details = await omdbApi.getDetails(item.imdb_id);
+                if (details) {
+                  return {
+                    imdbID: details.imdbID,
+                    Title: details.Title,
+                    Year: details.Year,
+                    Poster: details.Poster,
+                    Type: details.Type,
+                  };
+                }
+              }
+              return {
+                imdbID: item.imdb_id || `wm_${item.id}`,
+                Title: item.title,
+                Year: String(item.year || ""),
+                Poster: "N/A", // triggers the custom text-poster card fallback
+                Type: item.type === "tv_series" ? "series" : (item.type === "anime" ? "series" : "movie"),
+              };
+            })
+          );
+        };
+
+        // 1. Fetch Latest Movies from Watchmode API
+        const apiMovies = await watchmodeApi.getTitles("movie", 10);
+        const cleanLatestMovies = await resolveWatchmodeTitles(apiMovies);
         setLatestMovies(cleanLatestMovies);
 
-        const apiTV = await omdbApi.getLatestTVShows(1);
-        const cleanLatestTV = apiTV
-          .filter((m) => m.title && m.poster)
-          .map((m) => ({
-            imdbID: m.imdb_id,
-            Title: m.title || "TV Show",
-            Year: "",
-            Poster: m.poster || "",
-            Type: "series",
-          }));
-        setLatestTVShows(cleanLatestTV);
+        // 2. Fetch Trending TV Shows from Watchmode API
+        const apiTV = await watchmodeApi.getTitles("tv_series", 10);
+        const cleanLatestTV = await resolveWatchmodeTitles(apiTV);
+        setTrendingTV(cleanLatestTV);
 
-        // Fetch curated categories from OMDB (helps populate with high-quality familiar titles)
+        // 3. Fetch Curated Action blockbusters from OMDB
         const blockbustersRes = await omdbApi.search("Marvel");
         setBlockbusters(blockbustersRes);
 
-        const trendingTVRes = await omdbApi.search("detective", "series");
-        setTrendingTV(trendingTVRes);
-
-        // Fetch multiple popular anime in parallel to merge them for a premium selection
-        const [narutoList, demonSlayerList, onePieceList, doraemonList] = await Promise.all([
-          omdbApi.search("Naruto"),
-          omdbApi.search("Demon Slayer"),
-          omdbApi.search("One Piece"),
-          omdbApi.search("doraemon")
-        ]);
-        const combinedAnime = [...narutoList, ...demonSlayerList, ...onePieceList, ...doraemonList]
-          .filter((item, index, self) => self.findIndex(t => t.imdbID === item.imdbID) === index)
-          .slice(0, 15);
-        setAnimeList(combinedAnime);
+        // 4. Fetch Popular Anime from Watchmode API
+        const apiAnime = await watchmodeApi.getTitles("anime", 12);
+        const cleanAnime = await resolveWatchmodeTitles(apiAnime);
+        setAnimeList(cleanAnime);
       } catch (err) {
         console.error("Error loading dashboard data:", err);
       } finally {
@@ -224,9 +226,7 @@ export const HomePage: React.FC = () => {
             <Grid container spacing={2}>
               {searchResults.map((movie) => (
                 <Grid item xs={6} sm={4} md={2.4} lg={2} key={movie.imdbID}>
-                  <Box sx={{ transform: "none", transition: "none", width: "100%", height: "100%" }}>
-                    <MovieCard movie={movie} />
-                  </Box>
+                  <MovieCard movie={movie} fullWidth={true} />
                 </Grid>
               ))}
             </Grid>
@@ -252,7 +252,7 @@ export const HomePage: React.FC = () => {
             <Grid container spacing={2}>
               {watchlist.map((movie: any) => (
                 <Grid item xs={6} sm={4} md={2.4} lg={2} key={movie.imdbID}>
-                  <MovieCard movie={movie} />
+                  <MovieCard movie={movie} fullWidth={true} />
                 </Grid>
               ))}
             </Grid>
@@ -274,7 +274,7 @@ export const HomePage: React.FC = () => {
 
           <Box
             sx={{
-              mt: showHero ? { xs: -4, md: -12 } : 12,
+              mt: showHero ? { xs: 4, sm: -4, md: -12 } : 12,
               position: "relative",
               zIndex: 3,
               display: "flex",

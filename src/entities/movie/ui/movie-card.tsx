@@ -16,9 +16,10 @@ interface MovieCardProps {
     Poster: string;
     Type: string;
   };
+  fullWidth?: boolean;
 }
 
-export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
+export const MovieCard: React.FC<MovieCardProps> = ({ movie, fullWidth = false }) => {
   const dispatch = useDispatch();
   const activeProfile = useSelector((state: RootState) => state.movie.activeProfile);
   
@@ -69,8 +70,9 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
       className="movie-card-container"
       sx={{
         flex: "0 0 auto",
-        width: { xs: 130, sm: 160, md: 190 },
-        height: { xs: 195, sm: 240, md: 285 },
+        width: fullWidth ? "100%" : { xs: 130, sm: 160, md: 190 },
+        height: fullWidth ? "auto" : { xs: 195, sm: 240, md: 285 },
+        aspectRatio: fullWidth ? "2/3" : "unset",
         position: "relative",
         borderRadius: "6px",
         overflow: "hidden",

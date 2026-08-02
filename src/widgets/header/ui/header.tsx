@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Box, Typography, IconButton, InputBase, Menu, MenuItem, Avatar } from "@mui/material";
-import { Search as SearchIcon, Clear as ClearIcon, Notifications as NotificationsIcon, ArrowDropDown as ArrowDropDownIcon, ExitToApp as LogoutIcon } from "@mui/icons-material";
+import { Box, Typography, IconButton, InputBase, Menu, MenuItem, Avatar, BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
+import { Search as SearchIcon, Clear as ClearIcon, Notifications as NotificationsIcon, ArrowDropDown as ArrowDropDownIcon, ExitToApp as LogoutIcon, Home as HomeIcon, Tv as TvIcon, Movie as MovieIcon, FormatListBulleted as ListIcon } from "@mui/icons-material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/(store)/store";
 import { logoutProfile } from "@/entities/movie/model/movie-slice";
@@ -96,13 +96,14 @@ export const Header: React.FC<HeaderProps> = ({
             setIsSearchExpanded(false);
           }}
           sx={{
-            fontSize: { xs: "1.3rem", md: "1.6rem" },
+            fontSize: { xs: "1.2rem", md: "1.6rem" },
             fontWeight: "bold",
             color: "#e50914",
             letterSpacing: 1,
             cursor: "pointer",
             userSelect: "none",
             fontFamily: "'Helvetica Neue', Arial, sans-serif",
+            display: isSearchExpanded ? { xs: "none", sm: "block" } : "block", // Hide logo on mobile when search is expanded
           }}
         >
           PLAYTOGETHER
@@ -131,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
                 "&:hover": {
                   color: "#b3b3b3",
                 },
-                display: { xs: tab.id === "home" || tab.id === "list" ? "block" : "none", md: "block" },
+                display: { xs: "none", md: "block" }, // Hide top nav links completely on mobile
               }}
             >
               {tab.label}
@@ -164,14 +165,14 @@ export const Header: React.FC<HeaderProps> = ({
           <InputBase
             value={localQuery}
             onChange={(e) => setLocalQuery(e.target.value)}
-            placeholder="Titles, people, genres..."
+            placeholder="Search..."
             autoFocus={isSearchExpanded}
             sx={{
               ml: 1,
               flex: 1,
               color: "#ffffff",
               fontSize: "0.85rem",
-              width: isSearchExpanded ? { xs: 150, sm: 220 } : 0,
+              width: isSearchExpanded ? { xs: 180, sm: 220 } : 0, // Expanded width fits nicely since logo auto-hides
               opacity: isSearchExpanded ? 1 : 0,
               transition: "width 0.3s ease, opacity 0.3s ease",
               p: 0,
@@ -239,6 +240,48 @@ export const Header: React.FC<HeaderProps> = ({
           </MenuItem>
         </Menu>
       </Box>
+
+      {/* Mobile Bottom Dock navigation bar */}
+      <Paper
+        elevation={3}
+        sx={{
+          position: "fixed",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 1000,
+          display: { xs: "block", md: "none" },
+          backgroundColor: "#141414",
+          borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+        }}
+      >
+        <BottomNavigation
+          value={activeTab}
+          onChange={(event, newValue) => {
+            setActiveTab(newValue);
+            if (searchQuery) {
+              setSearchQuery("");
+            }
+          }}
+          sx={{
+            backgroundColor: "#141414",
+            height: 56,
+            "& .MuiBottomNavigationAction-root": {
+              color: "#808080",
+              minWidth: "auto",
+              padding: "6px 0",
+              "&.Mui-selected": {
+                color: "#ffffff",
+              },
+            },
+          }}
+        >
+          <BottomNavigationAction label="Home" value="home" icon={<HomeIcon />} />
+          <BottomNavigationAction label="TV Shows" value="tv" icon={<TvIcon />} />
+          <BottomNavigationAction label="Movies" value="movies" icon={<MovieIcon />} />
+          <BottomNavigationAction label="My List" value="list" icon={<ListIcon />} />
+        </BottomNavigation>
+      </Paper>
     </Box>
   );
 };
