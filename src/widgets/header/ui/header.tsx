@@ -1,0 +1,225 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Box, Typography, IconButton, InputBase, Menu, MenuItem, Avatar } from "@mui/material";
+import { Search as SearchIcon, Clear as ClearIcon, Notifications as NotificationsIcon, ArrowDropDown as ArrowDropDownIcon, ExitToApp as LogoutIcon } from "@mui/icons-material";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "@/app/(store)/store";
+import { logoutProfile } from "@/entities/movie/model/movie-slice";
+
+interface HeaderProps {
+  activeTab: "home" | "tv" | "movies" | "list";
+  setActiveTab: (tab: "home" | "tv" | "movies" | "list") => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({
+  activeTab,
+  setActiveTab,
+  searchQuery,
+  setSearchQuery,
+}) => {
+  const dispatch = useDispatch();
+  const activeProfile = useSelector((state: RootState) => state.movie.activeProfile);
+  
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    dispatch(logoutProfile());
+    handleCloseMenu();
+  };
+
+  return (
+    <Box
+      sx={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 68,
+        zIndex: 1000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        px: { xs: 2, md: 6 },
+        background: isScrolled
+          ? "#141414"
+          : "linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 10%, rgba(0, 0, 0, 0) 100%)",
+        transition: "background-color 0.4s ease-in-out",
+      }}
+    >
+      {/* Left side: Logo & Navigation */}
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 2, md: 5 } }}>
+        <Typography
+          onClick={() => {
+            setActiveTab("home");
+            setSearchQuery("");
+            setIsSearchExpanded(false);
+          }}
+          sx={{
+            fontSize: { xs: "1.5rem", md: "1.8rem" },
+            fontWeight: "bold",
+            color: "#e50914",
+            letterSpacing: 1,
+            cursor: "pointer",
+            userSelect: "none",
+            fontFamily: "'Helvetica Neue', Arial, sans-serif",
+          }}
+        >
+          NETFLIX
+        </Typography>
+
+        <Box sx={{ display: "flex", gap: 3, alignItems: "center" }}>
+          {([
+            { id: "home", label: "Home" },
+            { id: "tv", label: "TV Shows" },
+            { id: "movies", label: "Movies" },
+            { id: "list", label: "My List" },
+          ] as const).map((tab) => (
+            <Typography
+              key={tab.id}
+              onClick={() => {
+                setActiveTab(tab.id);
+                // When navigating tabs, clear search
+                if (searchQuery) setSearchQuery("");
+              }}
+              sx={{
+                fontSize: "0.85rem",
+                color: activeTab === tab.id ? "#ffffff" : "#b3b3b3",
+                fontWeight: activeTab === tab.id ? 600 : 400,
+                cursor: "pointer",
+                transition: "color 0.2s ease",
+                "&:hover": {
+                  color: "#b3b3b3",
+                },
+                display: { xs: tab.id === "home" || tab.id === "list" ? "block" : "none", md: "block" },
+              }}
+            >
+              {tab.label}
+            </Typography>
+          ))}
+        </Box>
+      </Box>
+
+      {/* Right side: Search, Profile Menu */}
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        {/* Search bar */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            border: isSearchExpanded ? "1px solid #ffffff" : "1px solid transparent",
+            backgroundColor: isSearchExpanded ? "rgba(0,0,0,0.6)" : "transparent",
+            borderRadius: "4px",
+            px: 1,
+            py: 0.2,
+            transition: "all 0.3s ease",
+          }}
+        >
+          <IconButton
+            onClick={() => setIsSearchExpanded(!isSearchExpanded)}
+            sx={{ color: "#ffffff", p: 0.5 }}
+          >
+            <SearchIcon sx={{ fontSize: "1.3rem" }} />
+          </IconButton>
+          <InputBase
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Titles, people, genres..."
+            autoFocus={isSearchExpanded}
+            sx={{
+              ml: 1,
+              flex: 1,
+              color: "#ffffff",
+              fontSize: "0.85rem",
+              width: isSearchExpanded ? { xs: 150, sm: 220 } : 0,
+              opacity: isSearchExpanded ? 1 : 0,
+              transition: "width 0.3s ease, opacity 0.3s ease",
+              p: 0,
+            }}
+          />
+          {isSearchExpanded && searchQuery && (
+            <IconButton
+              onClick={() => setSearchQuery("")}
+              sx={{ color: "#ffffff", p: 0.2 }}
+            >
+              <ClearIcon sx={{ fontSize: "1rem" }} />
+            </IconButton>
+          )}
+        </Box>
+
+        {/* Notifications Icon (Static) */}
+        <IconButton sx={{ color: "#ffffff", display: { xs: "none", sm: "inline-flex" } }}>
+          <NotificationsIcon sx={{ fontSize: "1.3rem" }} />
+        </IconButton>
+
+        {/* Profile Avatar Dropdown */}
+        <Box sx={{ display: "flex", alignItems: "center", cursor: "pointer" }} onClick={handleOpenMenu}>
+          <Avatar
+            src={activeProfile?.avatar}
+            variant="rounded"
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: "4px",
+              backgroundColor: "#2b90ef",
+            }}
+          />
+          <ArrowDropDownIcon sx={{ color: "#ffffff", ml: 0.5 }} />
+        </Box>
+
+        <Menu
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={handleCloseMenu}
+          PaperProps={{
+            sx: {
+              mt: 1.5,
+              backgroundColor: "#000000",
+              color: "#ffffff",
+              border: "1px solid #333333",
+              borderRadius: "4px",
+              minWidth: 150,
+            },
+          }}
+        >
+          <Box sx={{ px: 2, py: 1, borderBottom: "1px solid #333333" }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+              {activeProfile?.name}
+            </Typography>
+            <Typography variant="caption" sx={{ color: "grey.500" }}>
+              Active Profile
+            </Typography>
+          </Box>
+          <MenuItem onClick={handleLogout} sx={{ fontSize: "0.85rem", gap: 1, py: 1.5 }}>
+            <LogoutIcon sx={{ fontSize: "1rem" }} />
+            Sign out of Netflix
+          </MenuItem>
+        </Menu>
+      </Box>
+    </Box>
+  );
+};
