@@ -4,13 +4,13 @@ export const theme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#e50914", // Netflix Red
+      main: "#e50914", // PlayTogether Red
     },
     secondary: {
       main: "#ffffff",
     },
     background: {
-      default: "#141414", // Netflix Dark Black
+      default: "#141414", // PlayTogether Dark Black
       paper: "#181818", // Dark Grey for Cards/Modals
     },
     text: {

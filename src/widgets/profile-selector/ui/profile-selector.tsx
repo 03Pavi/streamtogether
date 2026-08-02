@@ -6,10 +6,10 @@ import { useDispatch } from "react-redux";
 import { setProfile } from "@/entities/movie/model/movie-slice";
 
 const PROFILE_PRESETS = [
-  { name: "Dad", avatar: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png", color: "#e50914" },
-  { name: "Mom", avatar: "https://wallpapers.com/images/hd/netflix-profile-pictures-1000-x-1000-v207wvoec9xt405s.jpg", color: "#2b90ef" },
-  { name: "Kids", avatar: "https://wallpapers.com/images/hd/netflix-profile-pictures-1000-x-1000-qo9h82134t9nv0j0.jpg", color: "#b9090b" },
-  { name: "Guest", avatar: "https://wallpapers.com/images/hd/netflix-profile-pictures-1000-x-1000-882asrv1sws7sgf2.jpg", color: "#e2b616" }
+  { name: "Dad", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Dad", color: "#e50914" },
+  { name: "Mom", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Mom", color: "#2b90ef" },
+  { name: "Kids", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Kids", color: "#b9090b" },
+  { name: "Guest", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Guest", color: "#e2b616" }
 ];
 
 export const ProfileSelector: React.FC = () => {
@@ -34,13 +34,13 @@ export const ProfileSelector: React.FC = () => {
       }}
       className="animate-fade-in"
     >
-      {/* Netflix Logo Top Left */}
+      {/* Brand Logo Top Left */}
       <Box
         sx={{
           position: "absolute",
           top: 30,
           left: 45,
-          fontSize: "2.2rem",
+          fontSize: "1.8rem",
           fontWeight: "bold",
           color: "#e50914",
           letterSpacing: 2,
@@ -48,7 +48,7 @@ export const ProfileSelector: React.FC = () => {
           cursor: "default",
         }}
       >
-        NETFLIX
+        PLAYTOGETHER
       </Box>
 
       {/* Main Container */}

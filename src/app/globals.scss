@@ -1,10 +1,10 @@
 :root {
   --global-color-secondary: #141414;
   --global-color-primary: #ffffff;
-  --netflix-red: #e50914;
-  --netflix-dark: #141414;
-  --netflix-grey: #181818;
-  --netflix-light-grey: #2f2f2f;
+  --playtogether-red: #e50914;
+  --playtogether-dark: #141414;
+  --playtogether-grey: #181818;
+  --playtogether-light-grey: #2f2f2f;
 }
 
 * {
@@ -14,7 +14,7 @@
 }
 
 body {
-  background-color: var(--netflix-dark);
+  background-color: var(--playtogether-dark);
   color: var(--global-color-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   overflow-x: hidden;
@@ -29,7 +29,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--netflix-dark);
+  background: var(--playtogether-dark);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -51,7 +51,7 @@ body {
   display: none; /* Chrome, Safari and Opera */
 }
 
-/* Netflix Style Animations */
+/* PlayTogether Style Animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -80,7 +80,7 @@ body {
   animation: slideUp 0.5s ease-out forwards;
 }
 
-/* Netflix Hover Card styles */
+/* PlayTogether Hover Card styles */
 .movie-card-container {
   position: relative;
   transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -107,12 +107,12 @@ body {
 }
 
 /* Transparent Header fading on scroll */
-.netflix-header {
+.playtogether-header {
   background: linear-gradient(to bottom, rgba(0,0,0,0.7) 10%, rgba(0,0,0,0) 100%);
   transition: background-color 0.5s ease;
 
   &.scrolled {
-    background-color: var(--netflix-dark);
+    background-color: var(--playtogether-dark);
     box-shadow: 0 1px 5px rgba(0,0,0,0.5);
   }
 }

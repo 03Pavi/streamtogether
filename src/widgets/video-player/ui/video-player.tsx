@@ -264,7 +264,7 @@ export const VideoPlayer: React.FC = () => {
                     <Box sx={{ display: "flex", gap: 1 }}>
                       <TextField
                         size="small"
-                        readOnly
+                        InputProps={{ readOnly: true }}
                         value={`${window.location.origin}/?room=${roomId}`}
                         sx={{
                           flex: 1,

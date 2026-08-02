@@ -295,7 +295,7 @@ export const HomePage: React.FC = () => {
 
                 {/* 2. Latest Movies Row - Show under Home/Movies tabs */}
                 {(activeTab === "home" || activeTab === "movies") && latestMovies.length > 0 && (
-                  <MovieRow title="Latest Movies on Netflix" movies={latestMovies} />
+                  <MovieRow title="Latest Movies" movies={latestMovies} />
                 )}
 
                 {/* 3. Top 10 Movies Row - Show under Home/Movies tabs */}
@@ -320,7 +320,7 @@ export const HomePage: React.FC = () => {
 
                 {/* 7. Anime Row - Show under Home/Movies tabs */}
                 {(activeTab === "home" || activeTab === "movies") && animeList.length > 0 && (
-                  <MovieRow title="Popular Anime on Netflix" movies={animeList} />
+                  <MovieRow title="Popular Anime" movies={animeList} />
                 )}
               </>
             )}
@@ -360,7 +360,7 @@ export const HomePage: React.FC = () => {
           Service Code
         </Box>
         <Typography variant="caption">
-          © 1997-2026 Netflix, Inc. Built for you by Antigravity.
+          © 2026 PlayTogether, Inc. Built for you by Antigravity.
         </Typography>
       </Box>
     </Box>

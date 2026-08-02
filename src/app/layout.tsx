@@ -6,8 +6,8 @@ import { WatchPartyProvider } from "@/app/providers/watch-party-provider";
 import "./globals.scss";
 
 export const metadata: Metadata = {
-  title: "Netflix Clone",
-  description: "Netflix Clone with P2P Collaborative Streaming Watch Parties",
+  title: "PlayTogether Streaming",
+  description: "PlayTogether Collaborative Sync Streaming",
   manifest: "/manifest.json",
   icons: {
     icon: "/app-logo.png",

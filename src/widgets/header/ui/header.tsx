@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
             setIsSearchExpanded(false);
           }}
           sx={{
-            fontSize: { xs: "1.5rem", md: "1.8rem" },
+            fontSize: { xs: "1.3rem", md: "1.6rem" },
             fontWeight: "bold",
             color: "#e50914",
             letterSpacing: 1,
@@ -89,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
             fontFamily: "'Helvetica Neue', Arial, sans-serif",
           }}
         >
-          NETFLIX
+          PLAYTOGETHER
         </Typography>
 
         <Box sx={{ display: "flex", gap: 3, alignItems: "center" }}>
@@ -216,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
           </Box>
           <MenuItem onClick={handleLogout} sx={{ fontSize: "0.85rem", gap: 1, py: 1.5 }}>
             <LogoutIcon sx={{ fontSize: "1rem" }} />
-            Sign out of Netflix
+            Sign out of PlayTogether
           </MenuItem>
         </Menu>
       </Box>
