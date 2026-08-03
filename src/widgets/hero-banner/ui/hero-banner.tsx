@@ -31,13 +31,52 @@ const FEATURED_LIST: FeaturedMovie[] = [
   }
 ];
 
-export const HeroBanner: React.FC = () => {
+export interface HeroMovieItem {
+  imdbID: string;
+  Title: string;
+  Plot: string;
+  backdropUrl: string;
+  tagline: string;
+  Rated: string;
+  Year: string;
+  Runtime: string;
+  imdbRating: string;
+  Type: "movie" | "series";
+}
+
+interface HeroBannerProps {
+  movies?: HeroMovieItem[];
+}
+
+export const HeroBanner: React.FC<HeroBannerProps> = ({ movies }) => {
   const dispatch = useDispatch();
-  const [slides, setSlides] = useState<Array<{ movie: FeaturedMovie; details: MovieDetail }>>([]);
+  const [slides, setSlides] = useState<Array<{ movie: { tagline: string; backdropUrl: string }; details: any }>>([]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (movies && movies.length > 0) {
+      const loaded = movies.map(item => ({
+        movie: {
+          tagline: item.tagline,
+          backdropUrl: item.backdropUrl
+        },
+        details: {
+          imdbID: item.imdbID,
+          Title: item.Title,
+          Plot: item.Plot,
+          Rated: item.Rated,
+          Year: item.Year,
+          Runtime: item.Runtime,
+          imdbRating: item.imdbRating,
+          Type: item.Type
+        }
+      }));
+      setSlides(loaded);
+      setLoading(false);
+      return;
+    }
+
     const loadAllSlides = async () => {
       try {
         const loaded = [];
@@ -55,7 +94,7 @@ export const HeroBanner: React.FC = () => {
       }
     };
     loadAllSlides();
-  }, []);
+  }, [movies]);
 
   // Cycle slide every 8 seconds
   useEffect(() => {

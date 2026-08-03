@@ -94,49 +94,61 @@ export const HomePage: React.FC = () => {
     const loadDashboardData = async () => {
       setLoadingDashboard(true);
       try {
-        // Helper to resolve Watchmode titles to full OMDB details (caching saves rate limits)
+        // Helper to resolve Watchmode titles to full details via Watchmode details endpoint (no OMDB calls!)
         const resolveWatchmodeTitles = async (wmList: any[]) => {
           return Promise.all(
             wmList.map(async (item) => {
-              if (item.imdb_id) {
-                const details = await omdbApi.getDetails(item.imdb_id);
-                if (details) {
-                  return {
-                    imdbID: details.imdbID,
-                    Title: details.Title,
-                    Year: details.Year,
-                    Poster: details.Poster,
-                    Type: details.Type,
-                  };
-                }
+              const details = await watchmodeApi.getDetails(item.id);
+              if (details) {
+                return {
+                  imdbID: details.imdb_id || `wm_${item.id}`,
+                  Title: details.title,
+                  Year: String(details.year || ""),
+                  Poster: details.poster || "N/A",
+                  Type: details.type === "tv_series" ? "series" : (details.type === "anime" ? "series" : "movie"),
+                  // extra details needed for dynamic hero slides
+                  Plot: details.plot_overview || "",
+                  backdropUrl: details.backdrop ? details.backdrop.replace("/w780/", "/original/").replace("/w342/", "/original/").replace("/w500/", "/original/") : "",
+                  tagline: details.genre_names ? details.genre_names.join(" • ") : "",
+                  Rated: details.us_rating || "PG-13",
+                  Runtime: details.runtime_minutes ? `${details.runtime_minutes} min` : "N/A",
+                  imdbRating: details.user_rating ? String(details.user_rating) : "N/A"
+                };
               }
               return {
                 imdbID: item.imdb_id || `wm_${item.id}`,
                 Title: item.title,
                 Year: String(item.year || ""),
-                Poster: "N/A", // triggers the custom text-poster card fallback
+                Poster: "N/A",
                 Type: item.type === "tv_series" ? "series" : (item.type === "anime" ? "series" : "movie"),
+                Plot: "",
+                backdropUrl: "",
+                tagline: "",
+                Rated: "PG-13",
+                Runtime: "N/A",
+                imdbRating: "N/A"
               };
             })
           );
         };
 
         // 1. Fetch Latest Movies from Watchmode API
-        const apiMovies = await watchmodeApi.getTitles("movie", 10);
+        const apiMovies = await watchmodeApi.getTitles("movie", 10, "release_date_desc");
         const cleanLatestMovies = await resolveWatchmodeTitles(apiMovies);
         setLatestMovies(cleanLatestMovies);
 
         // 2. Fetch Trending TV Shows from Watchmode API
-        const apiTV = await watchmodeApi.getTitles("tv_series", 10);
+        const apiTV = await watchmodeApi.getTitles("tv_series", 10, "popularity_desc");
         const cleanLatestTV = await resolveWatchmodeTitles(apiTV);
         setTrendingTV(cleanLatestTV);
 
-        // 3. Fetch Curated Action blockbusters from OMDB
-        const blockbustersRes = await omdbApi.search("Marvel");
-        setBlockbusters(blockbustersRes);
+        // 3. Fetch Curated Popular Blockbusters from Watchmode API (No OMDB calls)
+        const apiPopularMovies = await watchmodeApi.getTitles("movie", 15, "popularity_desc");
+        const cleanPopularMovies = await resolveWatchmodeTitles(apiPopularMovies);
+        setBlockbusters(cleanPopularMovies);
 
         // 4. Fetch Popular Anime from Watchmode API
-        const apiAnime = await watchmodeApi.getTitles("anime", 12);
+        const apiAnime = await watchmodeApi.getTitles("anime", 12, "popularity_desc");
         const cleanAnime = await resolveWatchmodeTitles(apiAnime);
         setAnimeList(cleanAnime);
       } catch (err) {
@@ -149,7 +161,7 @@ export const HomePage: React.FC = () => {
     loadDashboardData();
   }, [activeProfile]);
 
-  // Debounced search trigger
+  // Debounced search trigger (300ms, using Watchmode autocomplete search)
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
       setSearchResults([]);
@@ -159,14 +171,22 @@ export const HomePage: React.FC = () => {
     setSearchLoading(true);
     const delayDebounce = setTimeout(async () => {
       try {
-        const results = await omdbApi.search(searchQuery);
-        setSearchResults(results);
+        const rawResults = await watchmodeApi.autocompleteSearch(searchQuery);
+        // Map raw Watchmode autocomplete results to the format expected by MovieCard/MovieRow
+        const mappedResults = rawResults.map((item: any) => ({
+          imdbID: item.imdb_id || `wm_${item.id}`,
+          Title: item.name,
+          Year: String(item.year || ""),
+          Poster: item.image_url || "N/A",
+          Type: item.type === "tv_series" ? "series" : (item.type === "anime" ? "series" : "movie")
+        }));
+        setSearchResults(mappedResults);
       } catch (err) {
         console.error("Search API error:", err);
       } finally {
         setSearchLoading(false);
       }
-    }, 500);
+    }, 300);
 
     return () => clearTimeout(delayDebounce);
   }, [searchQuery]);
@@ -306,7 +326,7 @@ export const HomePage: React.FC = () => {
       ) : (
         // Standard Netflix Browse Dashboard
         <Box>
-          {showHero && <HeroBanner />}
+          {showHero && <HeroBanner movies={latestMovies.slice(0, 5)} />}
 
           <Box
             sx={{
