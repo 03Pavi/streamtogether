@@ -116,10 +116,10 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, fullWidth = false }
             <Typography
               sx={{
                 fontSize: "0.6rem",
-                color: "#e50914",
+                color: "#10b981",
                 fontWeight: "bold",
                 textTransform: "uppercase",
-                border: "1px solid #e50914",
+                border: "1px solid #10b981",
                 px: 0.5,
                 borderRadius: "2px",
               }}
@@ -145,7 +145,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, fullWidth = false }
           >
             {movie.Title}
           </Typography>
-          <Box sx={{ height: "3px", backgroundColor: "#e50914", borderRadius: "1px", width: "40%", mx: "auto" }} />
+          <Box sx={{ height: "3px", backgroundColor: "#10b981", borderRadius: "1px", width: "40%", mx: "auto" }} />
         </Box>
       )}
 
@@ -196,10 +196,10 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, fullWidth = false }
           <Typography
             sx={{
               fontSize: { xs: "0.6rem", sm: "0.7rem" },
-              color: "#e50914",
+              color: "#10b981",
               fontWeight: "bold",
               textTransform: "uppercase",
-              border: "1px solid #e50914",
+              border: "1px solid #10b981",
               px: 0.5,
               borderRadius: "2px",
             }}

@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { setProfile } from "@/entities/movie/model/movie-slice";
 
 const PROFILE_PRESETS = [
-  { name: "Dad", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Dad", color: "#e50914" },
+  { name: "Dad", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Dad", color: "#10b981" },
   { name: "Mom", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Mom", color: "#2b90ef" },
   { name: "Kids", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Kids", color: "#b9090b" },
   { name: "Guest", avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Guest", color: "#e2b616" }
@@ -42,7 +42,7 @@ export const ProfileSelector: React.FC = () => {
           left: 45,
           fontSize: "1.8rem",
           fontWeight: "bold",
-          color: "#e50914",
+          color: "#10b981",
           letterSpacing: 2,
           fontFamily: "'Helvetica Neue', Arial, sans-serif",
           cursor: "default",

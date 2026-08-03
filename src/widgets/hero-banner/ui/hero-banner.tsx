@@ -161,7 +161,7 @@ export const HeroBanner: React.FC = () => {
           sx={{
             fontSize: { xs: "0.9rem", md: "1.15rem" },
             fontStyle: "italic",
-            color: "#e50914",
+            color: "#10b981",
             fontWeight: 700,
             textShadow: "1px 1px 3px rgba(0,0,0,0.8)",
           }}
@@ -292,7 +292,7 @@ export const HeroBanner: React.FC = () => {
               width: activeSlide === index ? 32 : 10,
               height: 10,
               borderRadius: "5px",
-              backgroundColor: activeSlide === index ? "#e50914" : "rgba(255,255,255,0.4)",
+              backgroundColor: activeSlide === index ? "#10b981" : "rgba(255,255,255,0.4)",
               cursor: "pointer",
               transition: "all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)",
             }}
