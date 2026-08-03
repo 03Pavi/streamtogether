@@ -156,7 +156,8 @@ export const MovieDetailsModal: React.FC = () => {
         sx: {
           backgroundColor: "#181818",
           color: "#ffffff",
-          overflow: "hidden",
+          overflowY: "auto",
+          overflowX: "hidden",
         },
       }}
     >
