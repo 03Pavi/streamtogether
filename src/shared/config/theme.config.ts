@@ -4,7 +4,7 @@ export const theme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#e50914", // PlayTogether Red
+      main: "#10b981", // PlayTogether Green
     },
     secondary: {
       main: "#ffffff",

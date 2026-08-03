@@ -13,7 +13,7 @@ export const playerConfig = {
     const base = this.baseUrl;
     const autoplayParam = this.autoplay ? "1" : "0";
     const resumeParam = this.resume ? "1" : "0";
-    return `${base}/embed/movie/${id}?autoplay=${autoplayParam}&resume=${resumeParam}`;
+    return `${base}/embed/movie/${id}?autoplay=${autoplayParam}&resume=${resumeParam}&autonext=1&chapters=1`;
   },
 
   /**
@@ -25,8 +25,8 @@ export const playerConfig = {
     const resumeParam = this.resume ? "1" : "0";
 
     if (season !== undefined && episode !== undefined) {
-      return `${base}/embed/tv/${id}/${season}/${episode}?autoplay=${autoplayParam}&resume=${resumeParam}`;
+      return `${base}/embed/tv/${id}/${season}/${episode}?autoplay=${autoplayParam}&resume=${resumeParam}&autonext=1&chapters=1`;
     }
-    return `${base}/embed/tv/${id}?autoplay=${autoplayParam}&resume=${resumeParam}`;
+    return `${base}/embed/tv/${id}?autoplay=${autoplayParam}&resume=${resumeParam}&autonext=1&chapters=1`;
   }
 };

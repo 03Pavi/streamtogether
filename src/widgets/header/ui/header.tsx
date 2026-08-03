@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
           sx={{
             fontSize: { xs: "1.2rem", md: "1.6rem" },
             fontWeight: "bold",
-            color: "#e50914",
+            color: "#10b981",
             letterSpacing: 1,
             cursor: "pointer",
             userSelect: "none",

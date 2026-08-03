@@ -146,7 +146,7 @@ export const HomePage: React.FC = () => {
   const isSearchActive = searchQuery.trim().length >= 2;
 
   return (
-    <Box sx={{ minHeight: "100vh", backgroundColor: "#141414", pb: 8 }}>
+    <Box sx={{ minHeight: "100vh", backgroundColor: "#1e1e1e", pb: 8 }}>
       {/* Top Navbar */}
       <Header
         activeTab={activeTab}
@@ -225,7 +225,7 @@ export const HomePage: React.FC = () => {
           ) : searchResults.length > 0 ? (
             <Grid container spacing={2}>
               {searchResults.map((movie) => (
-                <Grid item xs={6} sm={4} md={2.4} lg={2} key={movie.imdbID}>
+                <Grid item xs={12} sm={6} md={4} lg={3} key={movie.imdbID}>
                   <MovieCard movie={movie} fullWidth={true} />
                 </Grid>
               ))}
@@ -251,7 +251,7 @@ export const HomePage: React.FC = () => {
           {watchlist.length > 0 ? (
             <Grid container spacing={2}>
               {watchlist.map((movie: any) => (
-                <Grid item xs={6} sm={4} md={2.4} lg={2} key={movie.imdbID}>
+                <Grid item xs={12} sm={6} md={4} lg={3} key={movie.imdbID}>
                   <MovieCard movie={movie} fullWidth={true} />
                 </Grid>
               ))}
@@ -288,6 +288,11 @@ export const HomePage: React.FC = () => {
               </Box>
             ) : (
               <>
+                {/* Greeting */}
+                <Typography variant="h4" sx={{ mb: 2, px: { xs: 3, md: 6 }, pt: 2, fontWeight: 'bold' }}>
+                  Welcome back, {activeProfile?.name}
+                </Typography>
+
                 {/* 1. Watchlist (My List Row) - Only show if it contains items */}
                 {watchlist.length > 0 && (
                   <MovieRow title="My List" movies={watchlist} />

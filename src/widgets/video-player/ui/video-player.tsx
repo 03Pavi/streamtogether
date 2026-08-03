@@ -241,7 +241,7 @@ export const VideoPlayer: React.FC = () => {
                     <Typography variant="caption" sx={{ color: "#aaa", display: "block" }}>
                       ROLE
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: "bold", color: isHost ? "#e50914" : "#46d369" }}>
+                    <Typography variant="body2" sx={{ fontWeight: "bold", color: isHost ? "#10b981" : "#46d369" }}>
                       {isHost ? "Host (You control playback)" : "Viewer (Playback is synced)"}
                     </Typography>
                   </Box>
