@@ -151,14 +151,12 @@ export const MovieDetailsModal: React.FC = () => {
       scroll="body"
       maxWidth="md"
       fullWidth
+      fullScreen
       PaperProps={{
         sx: {
           backgroundColor: "#181818",
           color: "#ffffff",
-          borderRadius: "8px",
           overflow: "hidden",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.9)",
-          margin: { xs: 1.5, md: 4 },
         },
       }}
     >

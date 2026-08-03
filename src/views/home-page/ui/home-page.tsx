@@ -40,6 +40,41 @@ export const HomePage: React.FC = () => {
   const [animeList, setAnimeList] = useState<any[]>([]);
   const [loadingDashboard, setLoadingDashboard] = useState(false);
 
+  // Custom wrapper to push tab to history state
+  const handleSetActiveTab = (tab: "home" | "tv" | "movies" | "list") => {
+    if (tab !== activeTab) {
+      window.history.pushState({ tab }, "", `?tab=${tab}`);
+      setActiveTab(tab);
+    }
+  };
+
+  // Check for tab query params and popstate events on mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tabParam = urlParams.get("tab") as "home" | "tv" | "movies" | "list";
+
+      if (tabParam && ["home", "tv", "movies", "list"].includes(tabParam)) {
+        setActiveTab(tabParam);
+        // Replace current state so we don't start with a null state
+        window.history.replaceState({ tab: tabParam }, "", `?tab=${tabParam}`);
+      } else {
+        window.history.replaceState({ tab: "home" }, "", "?tab=home");
+      }
+
+      const handlePopState = (event: PopStateEvent) => {
+        if (event.state && event.state.tab) {
+          setActiveTab(event.state.tab);
+        } else {
+          setActiveTab("home");
+        }
+      };
+
+      window.addEventListener("popstate", handlePopState);
+      return () => window.removeEventListener("popstate", handlePopState);
+    }
+  }, []);
+
   // Check for watch party room invite parameters on mount
   useEffect(() => {
     if (!activeProfile) return;
@@ -150,7 +185,7 @@ export const HomePage: React.FC = () => {
       {/* Top Navbar */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSetActiveTab}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
       />
@@ -163,16 +198,17 @@ export const HomePage: React.FC = () => {
       <Dialog
         open={Boolean(inviteRoomId)}
         onClose={() => setInviteRoomId(null)}
+        fullScreen
         PaperProps={{
           sx: {
             backgroundColor: "#181818",
             color: "#ffffff",
-            borderRadius: "8px",
             p: 3,
-            maxWidth: 400,
             textAlign: "center",
-            border: "1px solid rgba(255,255,255,0.1)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.8)",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center"
           },
         }}
       >
