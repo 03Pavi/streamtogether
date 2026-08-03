@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Box, IconButton, Typography, Button, TextField, Tooltip, Badge } from "@mui/material";
+import { Box, IconButton, Typography, Button, TextField, Tooltip, Badge, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
 import { ArrowBack as ArrowBackIcon, People as PeopleIcon, ContentCopy as CopyIcon, Check as CheckIcon, ExitToApp as LeaveIcon } from "@mui/icons-material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/(store)/store";
@@ -28,6 +28,7 @@ export const VideoPlayer: React.FC = () => {
 
   const [copied, setCopied] = useState(false);
   const [showPartyPanel, setShowPartyPanel] = useState(false);
+  const [playerSource, setPlayerSource] = useState<"apiplayer" | "2embed">("apiplayer");
   const lastSentTimeRef = useRef<number>(0);
 
   // Sync player messages & broadcast if host
@@ -76,9 +77,15 @@ export const VideoPlayer: React.FC = () => {
 
   const { imdbID, title, type, season, episode } = activeVideo;
 
-  const embedUrl = type === "series"
-    ? playerConfig.getShowEmbedUrl(imdbID, season, episode)
-    : playerConfig.getMovieEmbedUrl(imdbID);
+
+  const embedUrl = playerSource === "apiplayer"
+    ? (type === "series"
+        ? playerConfig.getShowEmbedUrl(imdbID, season, episode)
+        : playerConfig.getMovieEmbedUrl(imdbID))
+    : (type === "series"
+        ? `https://www.2embed.cc/embedtv/${imdbID}&s=${season}&e=${episode}`
+        : `https://www.2embed.cc/embed/${imdbID}`);
+
 
   const handleBack = () => {
     // If room is active, prompt to leave party
@@ -177,8 +184,22 @@ export const VideoPlayer: React.FC = () => {
         </Box>
 
         {/* Right Side: Group Watch Party Button */}
-        <Box sx={{ position: "relative" }}>
+
+        <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+          <FormControl variant="filled" size="small" sx={{ minWidth: 120, mr: 2, '& .MuiSelect-select': { py: 1, backgroundColor: 'rgba(0,0,0,0.6)', color: 'white', borderRadius: 1 }, '& .MuiOutlinedInput-notchedOutline': { border: 'none' }, '& .MuiSvgIcon-root': { color: 'white' } }}>
+            <Select
+              value={playerSource}
+              onChange={(e) => setPlayerSource(e.target.value as "apiplayer" | "2embed")}
+              displayEmpty
+              inputProps={{ 'aria-label': 'Without label' }}
+              disableUnderline
+            >
+              <MenuItem value="apiplayer">API Player.ru</MenuItem>
+              <MenuItem value="2embed">2Embed</MenuItem>
+            </Select>
+          </FormControl>
           <IconButton
+
             onClick={() => setShowPartyPanel(!showPartyPanel)}
             sx={{
               color: roomActive ? "#46d369" : "#ffffff",
