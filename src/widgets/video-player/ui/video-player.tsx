@@ -83,8 +83,8 @@ export const VideoPlayer: React.FC = () => {
         ? playerConfig.getShowEmbedUrl(imdbID, season, episode)
         : playerConfig.getMovieEmbedUrl(imdbID))
     : (type === "series"
-        ? `https://www.2embed.cc/embedtv/${imdbID}&s=${season}&e=${episode}`
-        : `https://www.2embed.cc/embed/${imdbID}`);
+        ? `https://www.2embed.stream/embed/tv/${imdbID}/${season}/${episode}`
+        : `https://www.2embed.stream/embed/movie/${imdbID}`);
 
 
   const handleBack = () => {

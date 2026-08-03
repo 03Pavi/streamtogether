@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Box, Typography, Grid, CircularProgress, Container, Dialog, Button } from "@mui/material";
+import { Box, Typography, Grid, CircularProgress, Container, Dialog, Button, Skeleton } from "@mui/material";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/(store)/store";
 import { Header } from "@/widgets/header";
@@ -11,8 +11,8 @@ import { MovieRow } from "@/widgets/movie-row";
 import { MovieCard } from "@/entities/movie";
 import { MovieDetailsModal } from "@/widgets/movie-details-modal";
 import { VideoPlayer } from "@/widgets/video-player";
-import { omdbApi } from "@/shared/api/omdb";
 import { watchmodeApi } from "@/shared/api/watchmode";
+import { omdbApi } from "@/shared/api/omdb";
 import { useWatchParty } from "@/app/providers/watch-party-provider";
 
 export const HomePage: React.FC = () => {
@@ -37,7 +37,7 @@ export const HomePage: React.FC = () => {
   const [latestTVShows, setLatestTVShows] = useState<any[]>([]);
   const [blockbusters, setBlockbusters] = useState<any[]>([]);
   const [trendingTV, setTrendingTV] = useState<any[]>([]);
-  const [animeList, setAnimeList] = useState<any[]>([]);
+
   const [loadingDashboard, setLoadingDashboard] = useState(false);
 
   // Custom wrapper to push tab to history state
@@ -147,10 +147,7 @@ export const HomePage: React.FC = () => {
         const cleanPopularMovies = await resolveWatchmodeTitles(apiPopularMovies);
         setBlockbusters(cleanPopularMovies);
 
-        // 4. Fetch Popular Anime from Watchmode API
-        const apiAnime = await watchmodeApi.getTitles("anime", 12, "popularity_desc");
-        const cleanAnime = await resolveWatchmodeTitles(apiAnime);
-        setAnimeList(cleanAnime);
+
       } catch (err) {
         console.error("Error loading dashboard data:", err);
       } finally {
@@ -162,33 +159,26 @@ export const HomePage: React.FC = () => {
   }, [activeProfile]);
 
   // Debounced search trigger (300ms, using Watchmode autocomplete search)
+  // Search trigger on committed parent searchQuery (No debouncing, fetches from OMDB)
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
       setSearchResults([]);
       return;
     }
 
-    setSearchLoading(true);
-    const delayDebounce = setTimeout(async () => {
+    const performSearch = async () => {
+      setSearchLoading(true);
       try {
-        const rawResults = await watchmodeApi.autocompleteSearch(searchQuery);
-        // Map raw Watchmode autocomplete results to the format expected by MovieCard/MovieRow
-        const mappedResults = rawResults.map((item: any) => ({
-          imdbID: item.imdb_id || `wm_${item.id}`,
-          Title: item.name,
-          Year: String(item.year || ""),
-          Poster: item.image_url || "N/A",
-          Type: item.type === "tv_series" ? "series" : (item.type === "anime" ? "series" : "movie")
-        }));
-        setSearchResults(mappedResults);
+        const results = await omdbApi.search(searchQuery);
+        setSearchResults(results);
       } catch (err) {
         console.error("Search API error:", err);
       } finally {
         setSearchLoading(false);
       }
-    }, 300);
+    };
 
-    return () => clearTimeout(delayDebounce);
+    performSearch();
   }, [searchQuery]);
 
   // If no profile is chosen, show Netflix Profile Pick screen
@@ -275,9 +265,39 @@ export const HomePage: React.FC = () => {
           </Typography>
 
           {searchLoading ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-              <CircularProgress />
-            </Box>
+            <Grid container spacing={2}>
+              {Array.from(new Array(8)).map((_, index) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                    <Skeleton
+                      variant="rectangular"
+                      width="100%"
+                      height={360}
+                      sx={{
+                        borderRadius: "4px",
+                        backgroundColor: "rgba(255, 255, 255, 0.08)",
+                      }}
+                    />
+                    <Skeleton
+                      variant="text"
+                      width="80%"
+                      sx={{
+                        fontSize: "1rem",
+                        backgroundColor: "rgba(255, 255, 255, 0.08)",
+                      }}
+                    />
+                    <Skeleton
+                      variant="text"
+                      width="40%"
+                      sx={{
+                        fontSize: "0.8rem",
+                        backgroundColor: "rgba(255, 255, 255, 0.08)",
+                      }}
+                    />
+                  </Box>
+                </Grid>
+              ))}
+            </Grid>
           ) : searchResults.length > 0 ? (
             <Grid container spacing={2}>
               {searchResults.map((movie) => (
@@ -339,15 +359,47 @@ export const HomePage: React.FC = () => {
             }}
           >
             {loadingDashboard ? (
-              <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
-                <CircularProgress />
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 5, px: { xs: 3, md: 6 }, pt: 2 }}>
+
+
+                {/* Rows of loading cards */}
+                {Array.from(new Array(3)).map((_, rowIndex) => (
+                  <Box key={rowIndex} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    {/* Row title */}
+                    <Skeleton
+                      variant="text"
+                      width={180}
+                      height={30}
+                      sx={{ backgroundColor: "rgba(255, 255, 255, 0.08)" }}
+                    />
+                    {/* Row cards */}
+                    <Box sx={{ display: "flex", gap: 2, overflowX: "hidden" }}>
+                      {Array.from(new Array(6)).map((_, cardIndex) => (
+                        <Box
+                          key={cardIndex}
+                          sx={{
+                            minWidth: { xs: 120, sm: 160, md: 200 },
+                            height: { xs: 180, sm: 240, md: 300 },
+                          }}
+                        >
+                          <Skeleton
+                            variant="rectangular"
+                            width="100%"
+                            height="100%"
+                            sx={{
+                              borderRadius: "4px",
+                              backgroundColor: "rgba(255, 255, 255, 0.08)",
+                            }}
+                          />
+                        </Box>
+                      ))}
+                    </Box>
+                  </Box>
+                ))}
               </Box>
             ) : (
               <>
-                {/* Greeting */}
-                <Typography variant="h4" sx={{ mb: 2, px: { xs: 3, md: 6 }, pt: 2, fontWeight: 'bold' }}>
-                  Welcome back, {activeProfile?.name}
-                </Typography>
+
 
                 {/* 1. Watchlist (My List Row) - Only show if it contains items */}
                 {watchlist.length > 0 && (
@@ -376,10 +428,7 @@ export const HomePage: React.FC = () => {
                   <MovieRow title="Trending Mystery Series" movies={trendingTV} />
                 )}
 
-                {/* 7. Anime Row - Show under Home/Movies tabs */}
-                {(activeTab === "home" || activeTab === "movies") && animeList.length > 0 && (
-                  <MovieRow title="Popular Anime" movies={animeList} />
-                )}
+
               </>
             )}
           </Box>

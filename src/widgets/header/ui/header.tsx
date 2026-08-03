@@ -5,7 +5,8 @@ import { Box, Typography, IconButton, InputBase, Menu, MenuItem, Avatar, BottomN
 import { Search as SearchIcon, Clear as ClearIcon, Notifications as NotificationsIcon, ArrowDropDown as ArrowDropDownIcon, ExitToApp as LogoutIcon, Home as HomeIcon, Tv as TvIcon, Movie as MovieIcon, FormatListBulleted as ListIcon } from "@mui/icons-material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/(store)/store";
-import { logoutProfile } from "@/entities/movie/model/movie-slice";
+import { logoutProfile, setActiveDetailsId } from "@/entities/movie/model/movie-slice";
+import { watchmodeApi } from "@/shared/api/watchmode";
 
 interface HeaderProps {
   activeTab: "home" | "tv" | "movies" | "list";
@@ -35,13 +36,64 @@ export const Header: React.FC<HeaderProps> = ({
     setLocalQuery(searchQuery);
   }, [searchQuery]);
 
-  // Propagate search query to parent with 350ms debounce
-  useEffect(() => {
-    const handler = setTimeout(() => {
+  const handleSearchSubmit = () => {
+    if (localQuery.trim().length >= 2) {
       setSearchQuery(localQuery);
-    }, 350);
+      setIsDropdownVisible(false);
+    }
+  };
+
+  const handleSearchIconClick = () => {
+    if (!isSearchExpanded) {
+      setIsSearchExpanded(true);
+    } else {
+      if (localQuery.trim().length >= 2) {
+        handleSearchSubmit();
+      } else {
+        setIsSearchExpanded(false);
+      }
+    }
+  };
+
+  const [autocompleteResults, setAutocompleteResults] = useState<any[]>([]);
+  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+
+  // Debounced autocomplete fetch inside Header
+  useEffect(() => {
+    if (!localQuery || localQuery.trim().length < 2) {
+      setAutocompleteResults([]);
+      setIsDropdownVisible(false);
+      return;
+    }
+
+    setSearchLoading(true);
+    const handler = setTimeout(async () => {
+      try {
+        const results = await watchmodeApi.autocompleteSearch(localQuery);
+        setAutocompleteResults(results.slice(0, 8)); // Top 8 suggestions
+        setIsDropdownVisible(true);
+      } catch (err) {
+        console.error("Autocomplete search error:", err);
+      } finally {
+        setSearchLoading(false);
+      }
+    }, 300);
+
     return () => clearTimeout(handler);
-  }, [localQuery, setSearchQuery]);
+  }, [localQuery]);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".search-container")) {
+        setIsDropdownVisible(false);
+      }
+    };
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -145,7 +197,9 @@ export const Header: React.FC<HeaderProps> = ({
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         {/* Search bar */}
         <Box
+          className="search-container"
           sx={{
+            position: "relative",
             display: "flex",
             alignItems: "center",
             border: isSearchExpanded ? "1px solid #ffffff" : "1px solid transparent",
@@ -157,14 +211,27 @@ export const Header: React.FC<HeaderProps> = ({
           }}
         >
           <IconButton
-            onClick={() => setIsSearchExpanded(!isSearchExpanded)}
+            onClick={handleSearchIconClick}
             sx={{ color: "#ffffff", p: 0.5 }}
           >
             <SearchIcon sx={{ fontSize: "1.3rem" }} />
           </IconButton>
           <InputBase
             value={localQuery}
-            onChange={(e) => setLocalQuery(e.target.value)}
+            onChange={(e) => {
+              setLocalQuery(e.target.value);
+              setIsDropdownVisible(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearchSubmit();
+              }
+            }}
+            onFocus={() => {
+              if (localQuery.trim().length >= 2) {
+                setIsDropdownVisible(true);
+              }
+            }}
             placeholder="Search..."
             autoFocus={isSearchExpanded}
             sx={{
@@ -172,7 +239,7 @@ export const Header: React.FC<HeaderProps> = ({
               flex: 1,
               color: "#ffffff",
               fontSize: "0.85rem",
-              width: isSearchExpanded ? { xs: 180, sm: 220 } : 0, // Expanded width fits nicely since logo auto-hides
+              width: isSearchExpanded ? { xs: 180, sm: 220 } : 0,
               opacity: isSearchExpanded ? 1 : 0,
               transition: "width 0.3s ease, opacity 0.3s ease",
               p: 0,
@@ -183,11 +250,84 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => {
                 setLocalQuery("");
                 setSearchQuery("");
+                setAutocompleteResults([]);
+                setIsDropdownVisible(false);
               }}
               sx={{ color: "#ffffff", p: 0.2 }}
             >
               <ClearIcon sx={{ fontSize: "1rem" }} />
             </IconButton>
+          )}
+
+          {/* Autocomplete Dropdown overlay */}
+          {isDropdownVisible && autocompleteResults.length > 0 && isSearchExpanded && (
+            <Box
+              sx={{
+                position: "absolute",
+                top: "100%",
+                right: 0,
+                mt: 1,
+                width: { xs: 260, sm: 300 },
+                maxHeight: 350,
+                overflowY: "auto",
+                backgroundColor: "#181818",
+                border: "1px solid #333333",
+                borderRadius: "4px",
+                boxShadow: "0px 8px 16px rgba(0,0,0,0.8)",
+                zIndex: 1100,
+                "&::-webkit-scrollbar": {
+                  width: "6px",
+                },
+                "&::-webkit-scrollbar-thumb": {
+                  backgroundColor: "#444444",
+                  borderRadius: "3px",
+                },
+              }}
+            >
+              {autocompleteResults.map((item) => (
+                <Box
+                  key={item.id}
+                  onClick={() => {
+                    dispatch(setActiveDetailsId(item.imdb_id || `wm_${item.id}`));
+                    setIsDropdownVisible(false);
+                  }}
+                  sx={{
+                    display: "flex",
+                    gap: 1.5,
+                    p: 1.2,
+                    borderBottom: "1px solid #282828",
+                    cursor: "pointer",
+                    transition: "background-color 0.2s",
+                    "&:hover": {
+                      backgroundColor: "#282828",
+                    },
+                    "&:last-child": {
+                      borderBottom: "none",
+                    },
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src={item.image_url || "https://via.placeholder.com/40x60?text=No+Poster"}
+                    alt={item.name}
+                    sx={{
+                      width: 40,
+                      height: 56,
+                      borderRadius: "2px",
+                      objectFit: "cover",
+                    }}
+                  />
+                  <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                    <Typography sx={{ color: "#ffffff", fontSize: "0.85rem", fontWeight: "bold", lineHeight: 1.2 }}>
+                      {item.name}
+                    </Typography>
+                    <Typography sx={{ color: "#aaaaaa", fontSize: "0.75rem", mt: 0.5 }}>
+                      {item.year ? `${item.year}` : ""} • {item.type === "tv_series" ? "TV Series" : "Movie"}
+                    </Typography>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
           )}
         </Box>
 
