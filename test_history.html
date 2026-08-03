@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>History Test</h1>
+  <button onclick="pushTab('tv')">TV</button>
+  <button onclick="pushTab('movies')">Movies</button>
+  <button onclick="pushTab('list')">List</button>
+  <script>
+    function pushTab(tab) {
+      window.history.pushState({ tab }, "", "?tab=" + tab);
+      console.log("Pushed tab:", tab);
+    }
+    window.addEventListener("popstate", (e) => {
+      console.log("Popstate:", e.state);
+    });
+  </script>
+</body>
+</html>
