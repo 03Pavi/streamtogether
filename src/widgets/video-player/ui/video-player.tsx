@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Box, IconButton, Typography, Button, TextField, Tooltip, Badge, Select, MenuItem, FormControl, InputLabel } from "@mui/material";
+import { Box, IconButton, Typography, Button, TextField, Tooltip, Badge, Select, MenuItem, FormControl, InputLabel, CircularProgress } from "@mui/material";
 import { ArrowBack as ArrowBackIcon, People as PeopleIcon, ContentCopy as CopyIcon, Check as CheckIcon, ExitToApp as LeaveIcon } from "@mui/icons-material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/app/(store)/store";
@@ -29,6 +29,13 @@ export const VideoPlayer: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [showPartyPanel, setShowPartyPanel] = useState(false);
   const [playerSource, setPlayerSource] = useState<"apiplayer" | "2embed">("apiplayer");
+  const [playerLoading, setPlayerLoading] = useState(true);
+
+  // Reset loading screen whenever player source or movie changes
+  useEffect(() => {
+    setPlayerLoading(true);
+  }, [playerSource, activeVideo]);
+
   const lastSentTimeRef = useRef<number>(0);
 
   // Sync player messages & broadcast if host
@@ -193,6 +200,11 @@ export const VideoPlayer: React.FC = () => {
               displayEmpty
               inputProps={{ 'aria-label': 'Without label' }}
               disableUnderline
+              MenuProps={{
+                sx: {
+                  zIndex: 2500,
+                }
+              }}
             >
               <MenuItem value="apiplayer">API Player.ru</MenuItem>
               <MenuItem value="2embed">2Embed</MenuItem>
@@ -332,9 +344,34 @@ export const VideoPlayer: React.FC = () => {
 
       {/* Embedded Player Iframe */}
       <Box sx={{ flex: 1, position: "relative", width: "100%", height: "100%" }}>
+        {playerLoading && (
+          <Box
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: "#000000",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 5,
+              gap: 2,
+            }}
+          >
+            <CircularProgress size={60} sx={{ color: "#e50914" }} />
+            <Typography variant="body1" sx={{ color: "#ffffff", fontWeight: "500", opacity: 0.8 }}>
+              Preparing your stream...
+            </Typography>
+          </Box>
+        )}
         <iframe
+          key={`${playerSource}_${imdbID}_${season || ""}_${episode || ""}`}
           ref={iframeRef}
           src={embedUrl}
+          onLoad={() => setPlayerLoading(false)}
           width="100%"
           height="100%"
           frameBorder="0"
@@ -346,6 +383,7 @@ export const VideoPlayer: React.FC = () => {
             left: 0,
             width: "100%",
             height: "100%",
+            zIndex: 1,
           }}
         />
       </Box>

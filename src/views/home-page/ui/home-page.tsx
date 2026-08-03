@@ -5,7 +5,7 @@ import { Box, Typography, Grid, CircularProgress, Container, Dialog, Button, Ske
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/(store)/store";
 import { Header } from "@/widgets/header";
-import { ProfileSelector } from "@/widgets/profile-selector";
+
 import { HeroBanner } from "@/widgets/hero-banner";
 import { MovieRow } from "@/widgets/movie-row";
 import { MovieCard } from "@/entities/movie";
@@ -181,10 +181,7 @@ export const HomePage: React.FC = () => {
     performSearch();
   }, [searchQuery]);
 
-  // If no profile is chosen, show Netflix Profile Pick screen
-  if (!activeProfile) {
-    return <ProfileSelector />;
-  }
+
 
   // Determine which rows to show based on the active navigation tab
   const showHero = searchQuery === "" && activeTab !== "list";
@@ -350,7 +347,7 @@ export const HomePage: React.FC = () => {
 
           <Box
             sx={{
-              mt: showHero ? { xs: 4, sm: -4, md: -12 } : 12,
+              mt: showHero ? { xs: 4, sm: 0, md: -4 } : 14,
               position: "relative",
               zIndex: 3,
               display: "flex",
@@ -399,6 +396,7 @@ export const HomePage: React.FC = () => {
               </Box>
             ) : (
               <>
+
 
 
                 {/* 1. Watchlist (My List Row) - Only show if it contains items */}

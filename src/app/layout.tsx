@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import StoreProvider from "@/app/providers/store-provider";
 import AppThemeProvider from "@/app/providers/theme-provider";
 import { WatchPartyProvider } from "@/app/providers/watch-party-provider";
+import { SplashScreen } from "@/app/providers/splash-screen";
 import "./globals.scss";
 
 export const metadata: Metadata = {
@@ -53,6 +54,7 @@ export default function RootLayout({
         <StoreProvider>
           <AppThemeProvider>
             <WatchPartyProvider>
+              <SplashScreen />
               {children}
             </WatchPartyProvider>
           </AppThemeProvider>

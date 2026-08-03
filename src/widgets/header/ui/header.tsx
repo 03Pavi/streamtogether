@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Box, Typography, IconButton, InputBase, Menu, MenuItem, Avatar, BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
 import { Search as SearchIcon, Clear as ClearIcon, Notifications as NotificationsIcon, ArrowDropDown as ArrowDropDownIcon, ExitToApp as LogoutIcon, Home as HomeIcon, Tv as TvIcon, Movie as MovieIcon, FormatListBulleted as ListIcon } from "@mui/icons-material";
 import { useSelector, useDispatch } from "react-redux";
@@ -43,9 +43,14 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const handleSearchIconClick = () => {
     if (!isSearchExpanded) {
       setIsSearchExpanded(true);
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 50);
     } else {
       if (localQuery.trim().length >= 2) {
         handleSearchSubmit();
@@ -217,6 +222,7 @@ export const Header: React.FC<HeaderProps> = ({
             <SearchIcon sx={{ fontSize: "1.3rem" }} />
           </IconButton>
           <InputBase
+            inputRef={inputRef}
             value={localQuery}
             onChange={(e) => {
               setLocalQuery(e.target.value);
@@ -336,49 +342,7 @@ export const Header: React.FC<HeaderProps> = ({
           <NotificationsIcon sx={{ fontSize: "1.3rem" }} />
         </IconButton>
 
-        {/* Profile Avatar Dropdown */}
-        <Box sx={{ display: "flex", alignItems: "center", cursor: "pointer" }} onClick={handleOpenMenu}>
-          <Avatar
-            src={activeProfile?.avatar}
-            variant="rounded"
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: "4px",
-              backgroundColor: "#2b90ef",
-            }}
-          />
-          <ArrowDropDownIcon sx={{ color: "#ffffff", ml: 0.5 }} />
-        </Box>
 
-        <Menu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl)}
-          onClose={handleCloseMenu}
-          PaperProps={{
-            sx: {
-              mt: 1.5,
-              backgroundColor: "#000000",
-              color: "#ffffff",
-              border: "1px solid #333333",
-              borderRadius: "4px",
-              minWidth: 150,
-            },
-          }}
-        >
-          <Box sx={{ px: 2, py: 1, borderBottom: "1px solid #333333" }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-              {activeProfile?.name}
-            </Typography>
-            <Typography variant="caption" sx={{ color: "grey.500" }}>
-              Active Profile
-            </Typography>
-          </Box>
-          <MenuItem onClick={handleLogout} sx={{ fontSize: "0.85rem", gap: 1, py: 1.5 }}>
-            <LogoutIcon sx={{ fontSize: "1rem" }} />
-            Sign out of PlayTogether
-          </MenuItem>
-        </Menu>
       </Box>
 
       {/* Mobile Bottom Dock navigation bar */}

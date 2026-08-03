@@ -38,7 +38,10 @@ interface MovieState {
 }
 
 const initialState: MovieState = {
-  activeProfile: null,
+  activeProfile: {
+    name: "Guest",
+    avatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Guest",
+  },
   watchlist: {},
   progress: {},
   activeVideo: null,
